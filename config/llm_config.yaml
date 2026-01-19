@@ -1,0 +1,83 @@
+# LLM Provider Configuration
+# Pricing updated: 2025-01-15
+# Sources:
+#   OpenAI: https://openai.com/api/pricing/
+#   Anthropic: https://anthropic.com/pricing
+#   Google: https://ai.google.dev/pricing
+#   Ollama: Free (local)
+
+providers:
+  openai:
+    default_model: "gpt-4o-mini"
+    models:
+      - name: "gpt-4o"
+        context_limit: 128000
+        cost_per_1m_input: 2.50      # $2.50 per 1M tokens
+        cost_per_1m_output: 10.00    # $10.00 per 1M tokens
+      - name: "gpt-4o-mini"
+        context_limit: 128000
+        cost_per_1m_input: 0.15      # $0.15 per 1M tokens
+        cost_per_1m_output: 0.60     # $0.60 per 1M tokens
+
+  anthropic:
+    default_model: "claude-sonnet-4"
+    models:
+      - name: "claude-opus-4"
+        context_limit: 200000
+        cost_per_1m_input: 15.00     # $15.00 per 1M tokens
+        cost_per_1m_output: 75.00    # $75.00 per 1M tokens
+      - name: "claude-sonnet-4"
+        context_limit: 200000
+        cost_per_1m_input: 3.00      # $3.00 per 1M tokens
+        cost_per_1m_output: 15.00    # $15.00 per 1M tokens
+      - name: "claude-sonnet-4-5-20250929"
+        context_limit: 200000
+        cost_per_1m_input: 3.00      # $3.00 per 1M tokens
+        cost_per_1m_output: 15.00    # $15.00 per 1M tokens
+
+  google:
+    default_model: "gemini-2.0-flash-exp"
+    models:
+      - name: "gemini-2.0-flash-exp"
+        context_limit: 1000000
+        cost_per_1m_input: 0.0       # Free during preview
+        cost_per_1m_output: 0.0      # Free during preview
+      - name: "gemini-1.5-pro"
+        context_limit: 2000000
+        cost_per_1m_input: 1.25      # $1.25 per 1M tokens
+        cost_per_1m_output: 5.00     # $5.00 per 1M tokens
+
+  ollama:
+    base_url: "${OLLAMA_BASE_URL}"
+    default_model: "llama3.1:8b"
+    models:
+      - name: "llama3.1:8b"
+        context_limit: 128000
+        cost_per_1m_input: 0.0       # Free (local)
+        cost_per_1m_output: 0.0      # Free (local)
+      - name: "llama3.1:70b"
+        context_limit: 128000
+        cost_per_1m_input: 0.0       # Free (local)
+        cost_per_1m_output: 0.0      # Free (local)
+      - name: "qwen2.5:7b"
+        context_limit: 128000
+        cost_per_1m_input: 0.0       # Free (local)
+        cost_per_1m_output: 0.0      # Free (local)
+      - name: "qwen2.5:72b"
+        context_limit: 128000
+        cost_per_1m_input: 0.0       # Free (local)
+        cost_per_1m_output: 0.0      # Free (local)
+      - name: "gpt-oss:latest"
+        context_limit: 128000
+        cost_per_1m_input: 0.0       # Free (local)
+        cost_per_1m_output: 0.0      # Free (local)
+
+# Default provider/model (can be overridden by env vars)
+defaults:
+  provider: "ollama"
+  model: "llama3.1:8b"
+  temperature: 0.7
+  max_tokens: null  # Use model default
+
+# NOTE: Update pricing periodically from provider websites
+# Context limits rarely change, but verify before major updates

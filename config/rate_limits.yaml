@@ -1,0 +1,128 @@
+# Rate Limiting Configuration
+
+# Storage backend
+storage:
+  # Options: "memory" (in-memory, non-persistent) or "disk" (diskcache, persistent)
+  backend: "${RATE_LIMIT_STORAGE:-disk}"
+
+  # Diskcache configuration (used if backend=disk)
+  disk:
+    # Directory for rate limit cache (relative to project root)
+    directory: "${RATE_LIMIT_CACHE_DIR:-./data/rate_limit_cache}"
+
+    # Cache size limit in bytes (100MB default)
+    size_limit: 104857600  # 100 MB
+
+    # Enable eviction when cache is full
+    eviction_policy: "least-recently-used"
+
+# Global rate limits (applies to all users)
+global:
+  # Maximum requests per minute across all users
+  requests_per_minute: 1000
+
+  # Maximum requests per hour across all users
+  requests_per_hour: 10000
+
+# Per-user rate limits
+per_user:
+  # Standard user limits
+  default:
+    requests_per_minute: 60      # 1 request per second average
+    requests_per_hour: 1000      # ~16 requests per minute sustained
+    requests_per_day: 10000      # ~416 requests per hour sustained
+
+  # Admin user limits (higher)
+  admin:
+    requests_per_minute: 120     # 2 requests per second
+    requests_per_hour: 5000      # ~83 requests per minute sustained
+    requests_per_day: 50000      # ~2083 requests per hour sustained
+
+# Endpoint-specific limits (override per-user limits)
+endpoints:
+  # Authentication endpoints (public, need protection)
+  auth_register:
+    path: "/auth/register"
+    limit: "5/minute"            # Prevent mass account creation
+
+  auth_login:
+    path: "/auth/login"
+    limit: "10/minute"           # Prevent brute force
+
+  # Chat endpoints (expensive, limit heavily)
+  chat:
+    path: "/chat"
+    limit: "30/minute"           # Expensive LLM calls
+    cost_limit_per_day: 10.0     # Max $10/day per user
+
+  # WebSocket chat (expensive)
+  ws_chat:
+    path: "/ws/chat"
+    limit: "10/minute"           # Long-running connections
+
+  # Session management (moderate)
+  sessions_list:
+    path: "/sessions"
+    limit: "60/minute"           # Read-heavy, less expensive
+
+  sessions_get:
+    path: "/sessions/{session_id}"
+    limit: "60/minute"
+
+  # MCP endpoints (moderate)
+  mcp_servers:
+    path: "/mcp/servers"
+    limit: "60/minute"
+
+  mcp_tools:
+    path: "/mcp/tools"
+    limit: "60/minute"
+
+  # Admin endpoints (moderate, already protected by admin role)
+  admin_users:
+    path: "/admin/users"
+    limit: "120/minute"          # Admin operations
+
+  admin_groups:
+    path: "/admin/groups"
+    limit: "120/minute"
+
+  admin_mcp_grant:
+    path: "/admin/mcp/grant"
+    limit: "60/minute"           # Moderate creation rate
+
+# Cost-based throttling
+cost_limits:
+  enabled: true
+
+  # Daily cost limits per user (USD)
+  per_user_daily: 10.0           # $10/day per user
+
+  # Monthly cost limits per user (USD)
+  per_user_monthly: 200.0        # $200/month per user
+
+  # Global daily cost limit (USD)
+  global_daily: 500.0            # $500/day total
+
+  # Action when limit exceeded
+  action: "block"                # "block" or "warn"
+
+  # Warning threshold (percentage of limit)
+  warning_threshold: 80          # Warn at 80% of limit
+
+# Rate limit response
+response:
+  # Include rate limit headers
+  include_headers: true
+
+  # Header prefix
+  header_prefix: "X-RateLimit"
+
+  # Custom error message
+  error_message: "Rate limit exceeded. Please try again later."
+
+  # HTTP status code for rate limit exceeded
+  status_code: 429
+
+  # Retry-After header (seconds)
+  retry_after: true

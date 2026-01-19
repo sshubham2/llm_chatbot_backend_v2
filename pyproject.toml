@@ -1,0 +1,105 @@
+[project]
+name = "llm-chatbot-backend"
+version = "0.1.0"
+description = "LLM Chatbot with MCP support - Production-ready FastAPI backend"
+requires-python = ">=3.11"
+readme = "README.md"
+authors = [
+    {name = "Shubhendu Shubham", email = "s2.shubh2@gmail.com"}
+]
+license = {text = "MIT"}
+
+dependencies = [
+    # FastAPI & Server
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "websockets>=13.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+
+    # Authentication
+    "passlib[bcrypt]>=1.7.4",
+    "python-jose[cryptography]>=3.3.0",
+    "python-multipart>=0.0.6",
+
+    # MCP
+    "mcp>=1.2.0",
+
+    # LangChain
+    "langchain>=0.3.0",
+    "langgraph>=0.2.0",
+    "langchain-openai>=0.2.0",
+    "langchain-anthropic>=0.2.0",
+    "langchain-google-genai>=2.0.0",
+    "langchain-ollama>=0.1.0",
+
+    # Database
+    "sqlalchemy>=2.0.0",
+    "aiosqlite>=0.20.0",
+    "alembic>=1.13.0",
+
+    # Token Counting
+    "tiktoken>=0.5.0",
+    "anthropic>=0.20.0",
+
+    # Utils
+    "pyyaml>=6.0",
+    "httpx>=0.27.0",
+    "python-dotenv>=1.0.0",
+
+    # Rate Limiting
+    "slowapi>=0.1.9",
+    "diskcache>=5.6.0",
+]
+
+[project.optional-dependencies]
+# Production database support
+postgres = [
+    "asyncpg>=0.29.0",
+    "psycopg2-binary>=2.9.0"
+]
+
+# Analytics support (future)
+analytics = [
+    "pandas>=2.0.0",
+    "matplotlib>=3.8.0"
+]
+
+# Development dependencies
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.7.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+asyncio_mode = "auto"
+addopts = "-v --strict-markers"
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
+include = '\.pyi?$'
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "I"]
+ignore = []
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true

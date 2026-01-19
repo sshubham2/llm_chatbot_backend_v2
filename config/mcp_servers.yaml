@@ -1,0 +1,38 @@
+servers:
+  # Tavily Web Search (Remote - streamable_http)
+  # Supports both URL parameter and Authorization header
+  - id: "tavily"
+    name: "Tavily Web Search"
+    transport: "streamable_http"
+    endpoint: "https://mcp.tavily.com/mcp/?tavilyApiKey=${TAVILY_API_KEY}"
+    enabled: true  # Set to true when you have API key
+    access_level: "public"  # All authenticated users can access
+
+  # Local Filesystem (Stdio)
+  - id: "filesystem"
+    name: "Local Filesystem"
+    transport: "stdio"
+    endpoint: "uvx"
+    args: ["mcp-server-filesystem", "--root", "/tmp"]
+    enabled: false  # Disabled by default
+    access_level: "restricted"  # Only users with explicit grants
+
+  # PostgreSQL Database (Stdio)
+  - id: "postgres"
+    name: "PostgreSQL Database"
+    transport: "stdio"
+    endpoint: "npx"
+    args: ["-y", "@modelcontextprotocol/server-postgres"]
+    env:
+      POSTGRES_CONNECTION_STRING: "${POSTGRES_URL}"
+    enabled: false  # Disabled by default
+    access_level: "restricted"  # Only users with explicit grants
+
+# Optional: Filter tools by name pattern
+tool_filters:
+  include:  # Only include tools matching these patterns (optional)
+    # - "tavily_*"
+    # - "filesystem_*"
+  exclude:  # Exclude tools matching these patterns (optional)
+    # - "*_delete"
+    # - "*_admin"

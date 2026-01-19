@@ -1,0 +1,54 @@
+# Chat Service Configuration
+chat:
+  # Session settings
+  max_concurrent_sessions: 100
+  session_timeout_minutes: 60
+  enable_session_persistence: true
+
+  # Streaming
+  enable_streaming: true
+  stream_chunk_size: 20
+
+# Context Management
+context:
+  # Token limits per model (fallback if not in llm_config.yaml)
+  default_max_tokens: 100000
+
+  # Compression settings
+  compression:
+    enabled: true
+    trigger_at_percent: 80  # Compress at 80% of limit
+    preserve_recent_messages: 10  # Keep last N messages
+    preserve_tool_calls: true  # Always keep tool calls
+
+  # Summarization
+  summarization:
+    enabled: true
+    model_provider: "ollama"  # Use cheaper model for summarization
+    model_name: "llama3.1:8b"
+    max_summary_tokens: 500
+    prompt_template: |
+      Summarize this conversation concisely, preserving key facts, decisions, and context.
+      Focus on:
+      - Main topics discussed
+      - Important decisions made
+      - Key information exchanged
+      - Current state/context
+
+      Conversation:
+      {messages}
+
+      Summary (2-3 sentences):
+
+# Agent Configuration
+agent:
+  # System prompts
+  default_system_prompt: "default"  # References system_prompts.yaml
+
+  # Agent behavior
+  max_iterations: 15  # LangGraph agent max steps
+  enable_verbose_logging: false
+
+  # Tool usage
+  max_tool_calls_per_turn: 5
+  tool_call_timeout_seconds: 30
